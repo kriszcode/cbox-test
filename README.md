@@ -27,3 +27,19 @@ Ezután: http://localhost:3000
 ```sh
 docker run --rm -v "$PWD":/app -w /app node:22-alpine npm test
 ```
+
+## Folyamatos log ("chatter")
+
+Az app 0,5–3 másodpercenként véletlenszerű, változatos logsorokat ír
+(DEBUG / INFO / WARN / ERROR, néha több sor egyszerre), a valódi HTTP-kéréseket
+pedig `HTTP` címkével logolja. A WARN és ERROR a stderr-re megy.
+
+| Env változó      | Alapérték | Leírás                        |
+|------------------|-----------|-------------------------------|
+| `CHATTER`        | –         | `off` esetén kikapcsolja      |
+| `CHATTER_MIN_MS` | `500`     | Minimális szünet két sor közt |
+| `CHATTER_MAX_MS` | `3000`    | Maximális szünet két sor közt |
+
+```sh
+docker logs -f cbox-test-dev
+```

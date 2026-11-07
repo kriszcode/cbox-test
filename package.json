@@ -1,0 +1,13 @@
+{
+  "name": "cbox-test",
+  "version": "0.1.0",
+  "description": "Pici Node.js app a cbox funkciók teszteléséhez",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

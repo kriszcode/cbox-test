@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test"
+    "test": "NODE_ENV=test node --test"
   },
   "engines": { "node": ">=20" },
   "license": "MIT"

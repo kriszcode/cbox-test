@@ -46,6 +46,12 @@ function page() {
 
 function createServer() {
   return http.createServer((req, res) => {
+    const t0 = process.hrtime.bigint();
+    res.on('finish', () => {
+      if (process.env.NODE_ENV === 'test') return;
+      const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+      console.log(`${new Date().toISOString()} HTTP  ${req.method} ${req.url} ${res.statusCode} ${ms.toFixed(1)}ms`);
+    });
     const { pathname } = new URL(req.url, 'http://localhost');
 
     if (req.method === 'GET' && pathname === '/') return html(res, page());

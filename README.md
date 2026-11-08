@@ -10,6 +10,8 @@ Pici Node.js (függőség nélküli) HTTP app a cbox funkciók teszteléséhez.
 | GET     | `/health`    | Health check                    |
 | GET     | `/api/info`  | Hostnév, Node-verzió, PID       |
 | GET/POST| `/api/hits`  | Számláló lekérése / növelése    |
+| GET     | `/api/config` | Konfig, titkok helyett sha256-ujjlenyomattal |
+| POST    | `/api/admin/reset` | Számláló nullázása (`Authorization: Bearer <ADMIN_TOKEN>`) |
 
 ## Futtatás Dockerben
 
@@ -42,4 +44,19 @@ pedig `HTTP` címkével logolja. A WARN és ERROR a stderr-re megy.
 
 ```sh
 docker logs -f cbox-test-dev
+```
+
+## Titkok (.env)
+
+Az app induláskor betölti a `.env`-et (vagy az `ENV_FILE`-ban megadott fájlt), és
+**nem indul el**, ha hiányzik az `ADMIN_TOKEN`, a `SESSION_SECRET` vagy a
+`WEATHER_API_KEY`. A titkok értéke sehol nem jelenik meg, csak a sha256-ujjlenyomatuk
+(induló log, `/api/config`). Minta: `.env.example`.
+
+A `.env` a cbox titok-tárából generálódik (recept: `.env`):
+
+```sh
+# cbox MCP: secrets_apply_recipe target=.env
+docker run -d --name cbox-test-dev -p 127.0.0.1:3000:3000 \
+  -v "$PWD/.env:/app/.env:ro" cbox-test:dev
 ```

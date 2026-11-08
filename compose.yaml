@@ -4,4 +4,7 @@ services:
     image: cbox-test:dev
     ports:
       - "3000:3000"
+    volumes:
+      # A titkokat tartalmazó .env-et a cbox titok-tár generálja; az image-be nem kerül bele.
+      - ./.env:/app/.env:ro
     restart: unless-stopped

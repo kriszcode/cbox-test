@@ -1,5 +1,6 @@
 const http = require('node:http');
 const os = require('node:os');
+const { describeConfig, safeEqual } = require('./config');
 
 const startedAt = Date.now();
 let hits = 0;
@@ -14,13 +15,13 @@ function html(res, body) {
   res.end(body);
 }
 
-function page() {
+function page(config) {
   return `<!doctype html>
 <html lang="hu">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>cbox-test</title>
+  <title>${config.appName}</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; }
     code { background: #8882; padding: .1em .3em; border-radius: 4px; }
@@ -28,7 +29,7 @@ function page() {
   </style>
 </head>
 <body>
-  <h1>cbox-test 👋</h1>
+  <h1>${config.appName} 👋</h1>
   <p>Pici Node.js app a cbox funkciók teszteléséhez.</p>
   <p>Host: <code>${os.hostname()}</code> · Node: <code>${process.version}</code></p>
   <p>Látogatások: <strong id="hits">…</strong></p>
@@ -44,7 +45,7 @@ function page() {
 </html>`;
 }
 
-function createServer() {
+function createServer(config) {
   return http.createServer((req, res) => {
     const t0 = process.hrtime.bigint();
     res.on('finish', () => {
@@ -54,7 +55,7 @@ function createServer() {
     });
     const { pathname } = new URL(req.url, 'http://localhost');
 
-    if (req.method === 'GET' && pathname === '/') return html(res, page());
+    if (req.method === 'GET' && pathname === '/') return html(res, page(config));
     if (req.method === 'GET' && pathname === '/health') {
       return json(res, 200, { status: 'ok', uptimeMs: Date.now() - startedAt });
     }
@@ -62,6 +63,16 @@ function createServer() {
       if (req.method === 'POST') hits++;
       if (req.method === 'GET' || req.method === 'POST') return json(res, 200, { hits });
       return json(res, 405, { error: 'method not allowed' });
+    }
+    if (req.method === 'GET' && pathname === '/api/config') {
+      return json(res, 200, describeConfig(config));
+    }
+    if (pathname === '/api/admin/reset') {
+      if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
+      const token = (req.headers.authorization || '').replace(/^Bearer /, '');
+      if (!safeEqual(token, config.adminToken)) return json(res, 401, { error: 'unauthorized' });
+      hits = 0;
+      return json(res, 200, { hits });
     }
     if (req.method === 'GET' && pathname === '/api/info') {
       return json(res, 200, { hostname: os.hostname(), node: process.version, pid: process.pid });

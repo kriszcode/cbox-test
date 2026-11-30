@@ -22,4 +22,5 @@ func report(list []shapes.Shape) {
 }
 
 func main() {
-	report([]shapes.Shape{shapes.Circle{Radius: 1.5}, shapes.Rectangle{Width: 2, Height: 3}})}
+	report([]shapes.Shape{shapes.Circle{Radius: 1.5}, shapes.Rectangle{Width: 2, Height: 3}})
+}
